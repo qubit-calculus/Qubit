@@ -1,0 +1,22 @@
+{
+  "id": "mistral",
+  "providers": [
+    "mistral"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "mistral-",
+      "codestral-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "mistral": [
+      "MISTRAL_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

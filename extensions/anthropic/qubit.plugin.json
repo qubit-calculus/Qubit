@@ -1,0 +1,27 @@
+{
+  "id": "anthropic",
+  "enabledByDefault": true,
+  "providers": [
+    "anthropic"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "claude-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "anthropic": [
+      "ANTHROPIC_API_KEY"
+    ]
+  },
+  "contracts": {
+    "mediaUnderstandingProviders": [
+      "anthropic"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,160 @@
+# ── Source reference repos (forked origins) ──
+srcodes/
+
+# ── AI agent / dev configs (not for production) ──
+CLAUDE.md
+AGENTS.md
+.gemini/
+.qubit/
+.agent/
+.agents/
+_agent/
+_agents/
+.claude/
+.openclaw/
+.picoclaw/
+.omc/
+.ant-colony/
+
+# ── Planning & docs (private) ──
+.planning/
+.gsd/
+.gsd-id
+qubit_master_blueprint.md
+ROADMAP.md
+PROJECT.md
+task.md
+implementation_plan.md
+walkthrough.md
+.bg-shell/
+
+# ── Dependencies ──
+node_modules/
+.pnpm-store/
+.yarn/
+yarn.lock
+pnpm-lock.yaml
+package-lock.json
+bun.lock
+bun.lockb
+
+# ── Build outputs ──
+dist/
+dist-ssr/
+build/
+out/
+*.tsbuildinfo
+.next/
+*.bun-build
+.docusaurus/
+.cache-loader/
+.tanstack/
+
+# ── TypeScript ──
+*.js.map
+*.d.ts.map
+
+# ── Testing & coverage ──
+coverage/
+.nyc_output/
+*.lcov
+jest.config.js.map
+
+# ── OS files ──
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+
+# ── IDE / Editor ──
+.idea/
+.vscode/
+*.code-workspace
+*.sublime-project
+*.sublime-workspace
+
+# ── Environment & secrets ──
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+
+# ── Runtime / Cache ──
+.cache/
+.parcel-cache/
+tmp/
+temp/
+*.log
+logs/
+debug.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.worktrees/
+.direnv/
+result
+.serena/
+.tmp/
+.artifacts/
+.local/
+local/
+memory/
+.agent/*.json
+!.agent/workflows/
+data/
+sessions/
+analysis/
+docker/data/
+skills-lock.json
+cli-config.yaml
+IDENTITY.md
+USER.md
+
+# ── Private docs / local planning state (from srcodes) ──
+docs/.local/
+docs/internal/
+docs/.generated/
+docs/plans/
+docs/superpowers/
+
+# ── Python (from source repos) ──
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.eggs/
+
+# ── Rust (from source repos) ──
+target/
+
+# ── Go (from source repos) ──
+vendor/
+
+# ── Mobile / native toolchains (from source repos) ──
+.gradle/
+local.properties
+**/*.iml
+.build/
+.swiftpm/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.ipa
+*.dSYM
+*.dSYM.zip
+
+# ── Database ──
+*.sqlite
+*.sqlite3
+*.db
+*.lancedb/
+
+# ── Docker ──
+docker-compose.override.yml

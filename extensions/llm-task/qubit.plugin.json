@@ -1,0 +1,11 @@
+{
+  "id": "llm-task",
+  "providers": [
+    "llm-task"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

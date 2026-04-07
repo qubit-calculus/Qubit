@@ -1,0 +1,16 @@
+{
+  "name": "@qubit/gateway",
+  "version": "0.1.0",
+  "description": "Qubit Multi-Channel Gateway Server",
+  "type": "module",
+  "main": "./dist/index.js",
+  "dependencies": {
+    "@qubit/core": "workspace:*",
+    "@qubit/qubit-dev": "workspace:*",
+    "@qubit/learning": "workspace:*",
+    "@qubit/memory": "workspace:*",
+    "@qubit/providers": "workspace:*",
+    "@qubit/runtime": "workspace:*",
+    "@qubit/tools": "workspace:*"
+  }
+}

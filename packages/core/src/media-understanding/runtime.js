@@ -1,0 +1,2 @@
+export { describeImageFile, describeImageFileWithModel, describeVideoFile, runMediaUnderstandingFile, transcribeAudioFile, } from "../../extensions/media-understanding-core/runtime-api.js";
+//# sourceMappingURL=runtime.js.map

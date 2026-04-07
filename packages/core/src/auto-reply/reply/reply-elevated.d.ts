@@ -1,0 +1,17 @@
+import type { QubitConfig } from "../../config/config.js";
+import type { MsgContext } from "../templating.js";
+export { formatElevatedUnavailableMessage } from "./elevated-unavailable.js";
+export declare function resolveElevatedPermissions(params: {
+    cfg: QubitConfig;
+    agentId: string;
+    ctx: MsgContext;
+    provider: string;
+}): {
+    enabled: boolean;
+    allowed: boolean;
+    failures: Array<{
+        gate: string;
+        key: string;
+    }>;
+};
+//# sourceMappingURL=reply-elevated.d.ts.map

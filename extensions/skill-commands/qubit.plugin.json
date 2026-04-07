@@ -1,0 +1,8 @@
+{
+  "id": "skill-commands",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

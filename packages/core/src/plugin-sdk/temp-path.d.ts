@@ -1,0 +1,2 @@
+export { buildRandomTempFilePath, createTempDownloadTarget, resolvePreferredQubitTmpDir, sanitizeTempFileName, withTempDownloadPath, } from "../infra/temp-download.js";
+//# sourceMappingURL=temp-path.d.ts.map

@@ -1,0 +1,110 @@
+// Default service labels (canonical + legacy compatibility)
+export const GATEWAY_LAUNCH_AGENT_LABEL = "ai.qubit.gateway";
+export const GATEWAY_SYSTEMD_SERVICE_NAME = "qubit-gateway";
+export const GATEWAY_WINDOWS_TASK_NAME = "qubit Gateway";
+export const GATEWAY_SERVICE_MARKER = "qubit";
+export const GATEWAY_SERVICE_KIND = "gateway";
+export const NODE_LAUNCH_AGENT_LABEL = "ai.qubit.node";
+export const NODE_SYSTEMD_SERVICE_NAME = "qubit-node";
+export const NODE_WINDOWS_TASK_NAME = "qubit Node";
+export const NODE_SERVICE_MARKER = "qubit";
+export const NODE_SERVICE_KIND = "node";
+export const NODE_WINDOWS_TASK_SCRIPT_NAME = "node.cmd";
+export const LEGACY_GATEWAY_LAUNCH_AGENT_LABELS: string[] = [];
+export const LEGACY_GATEWAY_SYSTEMD_SERVICE_NAMES: string[] = ["clawdbot-gateway"];
+export const LEGACY_GATEWAY_WINDOWS_TASK_NAMES: string[] = [];
+
+export function normalizeGatewayProfile(profile?: string): string | null {
+  const trimmed = profile?.trim();
+  if (!trimmed || trimmed.toLowerCase() === "default") {
+    return null;
+  }
+  return trimmed;
+}
+
+export function resolveGatewayProfileSuffix(profile?: string): string {
+  const normalized = normalizeGatewayProfile(profile);
+  return normalized ? `-${normalized}` : "";
+}
+
+export function resolveGatewayLaunchAgentLabel(profile?: string): string {
+  const normalized = normalizeGatewayProfile(profile);
+  if (!normalized) {
+    return GATEWAY_LAUNCH_AGENT_LABEL;
+  }
+  return `ai.qubit.${normalized}`;
+}
+
+export function resolveLegacyGatewayLaunchAgentLabels(profile?: string): string[] {
+  void profile;
+  return [];
+}
+
+export function resolveGatewaySystemdServiceName(profile?: string): string {
+  const suffix = resolveGatewayProfileSuffix(profile);
+  if (!suffix) {
+    return GATEWAY_SYSTEMD_SERVICE_NAME;
+  }
+  return `qubit-gateway${suffix}`;
+}
+
+export function resolveGatewayWindowsTaskName(profile?: string): string {
+  const normalized = normalizeGatewayProfile(profile);
+  if (!normalized) {
+    return GATEWAY_WINDOWS_TASK_NAME;
+  }
+  return `qubit Gateway (${normalized})`;
+}
+
+export function formatGatewayServiceDescription(params?: {
+  profile?: string;
+  version?: string;
+}): string {
+  const profile = normalizeGatewayProfile(params?.profile);
+  const version = params?.version?.trim();
+  const parts: string[] = [];
+  if (profile) {
+    parts.push(`profile: ${profile}`);
+  }
+  if (version) {
+    parts.push(`v${version}`);
+  }
+  if (parts.length === 0) {
+    return "qubit Gateway";
+  }
+  return `qubit Gateway (${parts.join(", ")})`;
+}
+
+export function resolveGatewayServiceDescription(params: {
+  env: Record<string, string | undefined>;
+  environment?: Record<string, string | undefined>;
+  description?: string;
+}): string {
+  return (
+    params.description ??
+    formatGatewayServiceDescription({
+      profile: params.env.qubit_PROFILE,
+      version: params.environment?.qubit_SERVICE_VERSION ?? params.env.qubit_SERVICE_VERSION,
+    })
+  );
+}
+
+export function resolveNodeLaunchAgentLabel(): string {
+  return NODE_LAUNCH_AGENT_LABEL;
+}
+
+export function resolveNodeSystemdServiceName(): string {
+  return NODE_SYSTEMD_SERVICE_NAME;
+}
+
+export function resolveNodeWindowsTaskName(): string {
+  return NODE_WINDOWS_TASK_NAME;
+}
+
+export function formatNodeServiceDescription(params?: { version?: string }): string {
+  const version = params?.version?.trim();
+  if (!version) {
+    return "qubit Node Host";
+  }
+  return `qubit Node Host (v${version})`;
+}

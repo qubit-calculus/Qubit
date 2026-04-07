@@ -1,0 +1,12 @@
+{
+  "id": "ollama",
+  "enabledByDefault": true,
+  "providers": [
+    "ollama"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

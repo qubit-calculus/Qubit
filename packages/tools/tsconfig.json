@@ -1,0 +1,40 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node", "bun"]
+  },
+  "include": [
+    "src/index.ts",
+    "src/worker-pool.ts",
+    "src/bash.ts",
+    "src/grep.ts",
+    "src/glob.ts",
+    "src/file-read.ts",
+    "src/file-write.ts",
+    "src/file-edit.ts",
+    "src/agent.ts",
+    "src/cron.ts",
+    "src/task.ts",
+    "src/skill.ts",
+    "src/sleep.ts",
+    "src/sessions.ts",
+    "src/web-search.ts",
+    "src/registry.ts",
+    "src/synthetic-output.ts",
+    "src/hermes/gateway/platform-adapter.ts",
+    "src/hermes/gateway/delivery.ts",
+    "src/hermes/gateway/dingtalk-adapter.ts",
+    "src/hermes/gateway/wecom-adapter.ts",
+    "src/hermes/gateway/email-adapter.ts",
+    "src/hermes/gateway/sms-adapter.ts",
+    "src/hermes/gateway/webhook-adapter.ts",
+    "src/hermes/gateway/homeassistant-adapter.ts",
+    "src/hermes/gateway/feishu-adapter.ts",
+    "src/hermes/gateway/gateway-runner.ts"
+  ],
+  "exclude": ["src/**/*.test.ts"]
+}

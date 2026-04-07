@@ -1,0 +1,22 @@
+export declare const DEFAULT_SANDBOX_WORKSPACE_ROOT: string;
+export declare const DEFAULT_SANDBOX_IMAGE = "qubit-sandbox:bookworm-slim";
+export declare const DEFAULT_SANDBOX_CONTAINER_PREFIX = "qubit-sbx-";
+export declare const DEFAULT_SANDBOX_WORKDIR = "/workspace";
+export declare const DEFAULT_SANDBOX_IDLE_HOURS = 24;
+export declare const DEFAULT_SANDBOX_MAX_AGE_DAYS = 7;
+export declare const DEFAULT_TOOL_ALLOW: readonly ["exec", "process", "read", "write", "edit", "apply_patch", "image", "sessions_list", "sessions_history", "sessions_send", "sessions_spawn", "sessions_yield", "subagents", "session_status"];
+export declare const DEFAULT_TOOL_DENY: readonly ["browser", "canvas", "nodes", "cron", "gateway", ...string[]];
+export declare const DEFAULT_SANDBOX_BROWSER_IMAGE = "qubit-sandbox-browser:bookworm-slim";
+export declare const DEFAULT_SANDBOX_COMMON_IMAGE = "qubit-sandbox-common:bookworm-slim";
+export declare const SANDBOX_BROWSER_SECURITY_HASH_EPOCH = "2026-02-28-no-sandbox-env";
+export declare const DEFAULT_SANDBOX_BROWSER_PREFIX = "qubit-sbx-browser-";
+export declare const DEFAULT_SANDBOX_BROWSER_NETWORK = "qubit-sandbox-browser";
+export declare const DEFAULT_SANDBOX_BROWSER_CDP_PORT = 9222;
+export declare const DEFAULT_SANDBOX_BROWSER_VNC_PORT = 5900;
+export declare const DEFAULT_SANDBOX_BROWSER_NOVNC_PORT = 6080;
+export declare const DEFAULT_SANDBOX_BROWSER_AUTOSTART_TIMEOUT_MS = 12000;
+export declare const SANDBOX_AGENT_WORKSPACE_MOUNT = "/agent";
+export declare const SANDBOX_STATE_DIR: string;
+export declare const SANDBOX_REGISTRY_PATH: string;
+export declare const SANDBOX_BROWSER_REGISTRY_PATH: string;
+//# sourceMappingURL=constants.d.ts.map

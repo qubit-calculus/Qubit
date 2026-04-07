@@ -1,0 +1,18 @@
+{
+  "id": "exa",
+  "providerAuthEnvVars": {
+    "exa": [
+      "EXA_API_KEY"
+    ]
+  },
+  "contracts": {
+    "webSearchProviders": [
+      "exa"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

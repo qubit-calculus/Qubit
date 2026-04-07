@@ -1,0 +1,9 @@
+export declare function buildCronEventPrompt(pendingEvents: string[], opts?: {
+    deliverToUser?: boolean;
+}): string;
+export declare function buildExecEventPrompt(opts?: {
+    deliverToUser?: boolean;
+}): string;
+export declare function isExecCompletionEvent(evt: string): boolean;
+export declare function isCronSystemEvent(evt: string): boolean;
+//# sourceMappingURL=heartbeat-events-filter.d.ts.map

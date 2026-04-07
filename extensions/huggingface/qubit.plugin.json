@@ -1,0 +1,17 @@
+{
+  "id": "huggingface",
+  "providers": [
+    "huggingface"
+  ],
+  "providerAuthEnvVars": {
+    "huggingface": [
+      "HUGGINGFACE_API_KEY",
+      "HF_TOKEN"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "phone-control",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

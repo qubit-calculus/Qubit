@@ -1,0 +1,117 @@
+import { streamSimple } from "@mariozechner/pi-ai";
+import { isProxyReasoningUnsupportedModelHint } from "../../plugin-sdk/provider-model-shared.js";
+import { resolveProviderRequestPolicy } from "../provider-attribution.js";
+import { resolveProviderRequestPolicyConfig } from "../provider-request-config.js";
+import { applyAnthropicEphemeralCacheControlMarkers } from "./anthropic-cache-control-payload.js";
+import { isAnthropicModelRef } from "./anthropic-family-cache-semantics.js";
+import { streamWithPayloadPatch } from "./stream-payload-utils.js";
+const KILOCODE_FEATURE_HEADER = "X-KILOCODE-FEATURE";
+const KILOCODE_FEATURE_DEFAULT = "qubit";
+const KILOCODE_FEATURE_ENV_VAR = "KILOCODE_FEATURE";
+function resolveKilocodeAppHeaders() {
+    const feature = process.env[KILOCODE_FEATURE_ENV_VAR]?.trim() || KILOCODE_FEATURE_DEFAULT;
+    return { [KILOCODE_FEATURE_HEADER]: feature };
+}
+function mapThinkingLevelToOpenRouterReasoningEffort(thinkingLevel) {
+    if (thinkingLevel === "off") {
+        return "none";
+    }
+    if (thinkingLevel === "adaptive") {
+        return "medium";
+    }
+    return thinkingLevel;
+}
+function normalizeProxyReasoningPayload(payload, thinkingLevel) {
+    if (!payload || typeof payload !== "object") {
+        return;
+    }
+    const payloadObj = payload;
+    delete payloadObj.reasoning_effort;
+    if (!thinkingLevel || thinkingLevel === "off") {
+        return;
+    }
+    const existingReasoning = payloadObj.reasoning;
+    if (existingReasoning &&
+        typeof existingReasoning === "object" &&
+        !Array.isArray(existingReasoning)) {
+        const reasoningObj = existingReasoning;
+        if (!("max_tokens" in reasoningObj) && !("effort" in reasoningObj)) {
+            reasoningObj.effort = mapThinkingLevelToOpenRouterReasoningEffort(thinkingLevel);
+        }
+    }
+    else if (!existingReasoning) {
+        payloadObj.reasoning = {
+            effort: mapThinkingLevelToOpenRouterReasoningEffort(thinkingLevel),
+        };
+    }
+}
+export function createOpenRouterSystemCacheWrapper(baseStreamFn) {
+    const underlying = baseStreamFn ?? streamSimple;
+    return (model, context, options) => {
+        const provider = typeof model.provider === "string" ? model.provider : undefined;
+        const modelId = typeof model.id === "string" ? model.id : undefined;
+        // Keep OpenRouter-specific cache markers on verified OpenRouter routes
+        // (or the provider's default route), but not on arbitrary OpenAI proxies.
+        const endpointClass = resolveProviderRequestPolicy({
+            provider,
+            api: typeof model.api === "string" ? model.api : undefined,
+            baseUrl: typeof model.baseUrl === "string" ? model.baseUrl : undefined,
+            capability: "llm",
+            transport: "stream",
+        }).endpointClass;
+        if (!modelId ||
+            !isAnthropicModelRef(modelId) ||
+            !(endpointClass === "openrouter" ||
+                (endpointClass === "default" && provider?.trim().toLowerCase() === "openrouter"))) {
+            return underlying(model, context, options);
+        }
+        return streamWithPayloadPatch(underlying, model, context, options, (payloadObj) => {
+            applyAnthropicEphemeralCacheControlMarkers(payloadObj);
+        });
+    };
+}
+export function createOpenRouterWrapper(baseStreamFn, thinkingLevel) {
+    const underlying = baseStreamFn ?? streamSimple;
+    return (model, context, options) => {
+        const headers = resolveProviderRequestPolicyConfig({
+            provider: typeof model.provider === "string" ? model.provider : "openrouter",
+            api: typeof model.api === "string" ? model.api : undefined,
+            baseUrl: typeof model.baseUrl === "string" ? model.baseUrl : undefined,
+            capability: "llm",
+            transport: "stream",
+            callerHeaders: options?.headers,
+            precedence: "caller-wins",
+        }).headers;
+        return streamWithPayloadPatch(underlying, model, context, {
+            ...options,
+            headers,
+        }, (payload) => {
+            normalizeProxyReasoningPayload(payload, thinkingLevel);
+        });
+    };
+}
+export function isProxyReasoningUnsupported(modelId) {
+    return isProxyReasoningUnsupportedModelHint(modelId);
+}
+export function createKilocodeWrapper(baseStreamFn, thinkingLevel) {
+    const underlying = baseStreamFn ?? streamSimple;
+    return (model, context, options) => {
+        const headers = resolveProviderRequestPolicyConfig({
+            provider: typeof model.provider === "string" ? model.provider : "kilocode",
+            api: typeof model.api === "string" ? model.api : undefined,
+            baseUrl: typeof model.baseUrl === "string" ? model.baseUrl : undefined,
+            capability: "llm",
+            transport: "stream",
+            callerHeaders: options?.headers,
+            providerHeaders: resolveKilocodeAppHeaders(),
+            precedence: "defaults-win",
+        }).headers;
+        return streamWithPayloadPatch(underlying, model, context, {
+            ...options,
+            headers,
+        }, (payload) => {
+            normalizeProxyReasoningPayload(payload, thinkingLevel);
+        });
+    };
+}
+//# sourceMappingURL=proxy-stream-wrappers.js.map

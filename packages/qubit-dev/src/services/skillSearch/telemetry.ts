@@ -1,0 +1,1 @@
+export function logRemoteSkillLoaded(_payload: unknown): void {}

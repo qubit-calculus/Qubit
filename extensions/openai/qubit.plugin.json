@@ -1,0 +1,30 @@
+{
+  "id": "openai",
+  "enabledByDefault": true,
+  "providers": [
+    "openai"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "gpt-",
+      "o1-",
+      "o3-",
+      "o4-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "openai": [
+      "OPENAI_API_KEY"
+    ]
+  },
+  "contracts": {
+    "mediaUnderstandingProviders": [
+      "openai"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

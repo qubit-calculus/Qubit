@@ -1,0 +1,19 @@
+export declare const CronScheduleSchema: any;
+export declare const CronPayloadSchema: any;
+export declare const CronPayloadPatchSchema: any;
+export declare const CronFailureAlertSchema: any;
+export declare const CronFailureDestinationSchema: any;
+export declare const CronDeliverySchema: any;
+export declare const CronDeliveryPatchSchema: any;
+export declare const CronJobStateSchema: any;
+export declare const CronJobSchema: any;
+export declare const CronListParamsSchema: any;
+export declare const CronStatusParamsSchema: any;
+export declare const CronAddParamsSchema: any;
+export declare const CronJobPatchSchema: any;
+export declare const CronUpdateParamsSchema: any;
+export declare const CronRemoveParamsSchema: any;
+export declare const CronRunParamsSchema: any;
+export declare const CronRunsParamsSchema: any;
+export declare const CronRunLogEntrySchema: any;
+//# sourceMappingURL=cron.d.ts.map

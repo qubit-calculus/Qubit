@@ -1,0 +1,11 @@
+{
+  "id": "open-prose",
+  "providers": [
+    "open-prose"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

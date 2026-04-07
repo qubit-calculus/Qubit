@@ -1,0 +1,18 @@
+{
+  "id": "amazon-bedrock",
+  "providers": [
+    "amazon-bedrock"
+  ],
+  "providerAuthEnvVars": {
+    "amazon-bedrock": [
+      "AWS_ACCESS_KEY_ID",
+      "AWS_SECRET_ACCESS_KEY",
+      "AWS_REGION"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

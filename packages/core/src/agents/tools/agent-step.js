@@ -1,0 +1,54 @@
+import crypto from "node:crypto";
+import { callGateway } from "../../gateway/call.js";
+import { INTERNAL_MESSAGE_CHANNEL } from "../../utils/message-channel.js";
+import { AGENT_LANE_NESTED } from "../lanes.js";
+import { waitForAgentRunAndReadUpdatedAssistantReply } from "../run-wait.js";
+export { readLatestAssistantReply } from "../run-wait.js";
+const defaultAgentStepDeps = {
+    callGateway,
+};
+let agentStepDeps = defaultAgentStepDeps;
+export async function runAgentStep(params) {
+    const stepIdem = crypto.randomUUID();
+    const response = await agentStepDeps.callGateway({
+        method: "agent",
+        params: {
+            message: params.message,
+            sessionKey: params.sessionKey,
+            idempotencyKey: stepIdem,
+            deliver: false,
+            channel: params.channel ?? INTERNAL_MESSAGE_CHANNEL,
+            lane: params.lane ?? AGENT_LANE_NESTED,
+            extraSystemPrompt: params.extraSystemPrompt,
+            inputProvenance: {
+                kind: "inter_session",
+                sourceSessionKey: params.sourceSessionKey,
+                sourceChannel: params.sourceChannel,
+                sourceTool: params.sourceTool ?? "sessions_send",
+            },
+        },
+        timeoutMs: 10_000,
+    });
+    const stepRunId = typeof response?.runId === "string" && response.runId ? response.runId : "";
+    const resolvedRunId = stepRunId || stepIdem;
+    const result = await waitForAgentRunAndReadUpdatedAssistantReply({
+        runId: resolvedRunId,
+        sessionKey: params.sessionKey,
+        timeoutMs: Math.min(params.timeoutMs, 60_000),
+    });
+    if (result.status !== "ok") {
+        return undefined;
+    }
+    return result.replyText;
+}
+export const __testing = {
+    setDepsForTest(overrides) {
+        agentStepDeps = overrides
+            ? {
+                ...defaultAgentStepDeps,
+                ...overrides,
+            }
+            : defaultAgentStepDeps;
+    },
+};
+//# sourceMappingURL=agent-step.js.map

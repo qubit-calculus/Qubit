@@ -1,0 +1,16 @@
+{
+  "id": "fireworks",
+  "providers": [
+    "fireworks"
+  ],
+  "providerAuthEnvVars": {
+    "fireworks": [
+      "FIREWORKS_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

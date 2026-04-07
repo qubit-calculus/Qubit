@@ -1,0 +1,17 @@
+import type { ChannelThreadingAdapter } from "../../channels/plugins/types.core.js";
+import type { QubitConfig } from "../../config/config.js";
+import type { ReplyToMode } from "../../config/types.js";
+import type { OriginatingChannelType } from "../templating.js";
+import type { ReplyPayload } from "../types.js";
+export declare function resolveConfiguredReplyToMode(cfg: QubitConfig, channel?: OriginatingChannelType, chatType?: string | null): ReplyToMode;
+export declare function resolveReplyToModeWithThreading(cfg: QubitConfig, threading: ChannelThreadingAdapter | undefined, params?: {
+    channel?: OriginatingChannelType;
+    accountId?: string | null;
+    chatType?: string | null;
+}): ReplyToMode;
+export declare function resolveReplyToMode(cfg: QubitConfig, channel?: OriginatingChannelType, accountId?: string | null, chatType?: string | null): ReplyToMode;
+export declare function createReplyToModeFilter(mode: ReplyToMode, opts?: {
+    allowExplicitReplyTagsWhenOff?: boolean;
+}): (payload: ReplyPayload) => ReplyPayload;
+export declare function createReplyToModeFilterForChannel(mode: ReplyToMode, channel?: OriginatingChannelType): (payload: ReplyPayload) => ReplyPayload;
+//# sourceMappingURL=reply-threading.d.ts.map

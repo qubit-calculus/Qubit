@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist"
+  },
+  "include": [
+    "src/index.ts",
+    "src/tool.ts",
+    "src/query-engine.ts",
+    "src/effect.ts",
+    "src/permission.ts",
+    "src/cost-tracker.ts",
+    "src/plugin-loader.ts",
+    "src/plugin-manifest.ts",
+    "src/plugin-sdk.ts",
+    "src/types/**/*.ts",
+    "src/license/**/*.ts",
+    "src/distribution/**/*.ts"
+  ],
+  "exclude": ["src/**/*.test.ts"]
+}

@@ -1,0 +1,101 @@
+{
+  "name": "openclaw",
+  "version": "0.1.0",
+  "description": "Qubit compatibility surface for restored OpenClaw extension imports",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "bun": "./src/index.ts",
+      "default": "./dist/index.js"
+    },
+    "./plugin-sdk/core": {
+      "bun": "./src/plugin-sdk/core.ts",
+      "default": "./dist/plugin-sdk/core.js"
+    },
+    "./plugin-sdk/cli-backend": {
+      "bun": "./src/plugin-sdk/cli-backend.ts",
+      "default": "./dist/plugin-sdk/cli-backend.js"
+    },
+    "./plugin-sdk/image-generation": {
+      "bun": "./src/plugin-sdk/image-generation.ts",
+      "default": "./dist/plugin-sdk/image-generation.js"
+    },
+    "./plugin-sdk/infra-runtime": {
+      "bun": "./src/plugin-sdk/infra-runtime.ts",
+      "default": "./dist/plugin-sdk/infra-runtime.js"
+    },
+    "./plugin-sdk/media-understanding": {
+      "bun": "./src/plugin-sdk/media-understanding.ts",
+      "default": "./dist/plugin-sdk/media-understanding.js"
+    },
+    "./plugin-sdk/plugin-entry": {
+      "bun": "./src/plugin-sdk/plugin-entry.ts",
+      "default": "./dist/plugin-sdk/plugin-entry.js"
+    },
+    "./plugin-sdk/provider-auth-api-key": {
+      "bun": "./src/plugin-sdk/provider-auth-api-key.ts",
+      "default": "./dist/plugin-sdk/provider-auth-api-key.js"
+    },
+    "./plugin-sdk/provider-auth-result": {
+      "bun": "./src/plugin-sdk/provider-auth-result.ts",
+      "default": "./dist/plugin-sdk/provider-auth-result.js"
+    },
+    "./plugin-sdk/provider-auth-runtime": {
+      "bun": "./src/plugin-sdk/provider-auth-runtime.ts",
+      "default": "./dist/plugin-sdk/provider-auth-runtime.js"
+    },
+    "./plugin-sdk/provider-http": {
+      "bun": "./src/plugin-sdk/provider-http.ts",
+      "default": "./dist/plugin-sdk/provider-http.js"
+    },
+    "./plugin-sdk/provider-model-shared": {
+      "bun": "./src/plugin-sdk/provider-model-shared.ts",
+      "default": "./dist/plugin-sdk/provider-model-shared.js"
+    },
+    "./plugin-sdk/provider-onboard": {
+      "bun": "./src/plugin-sdk/provider-onboard.ts",
+      "default": "./dist/plugin-sdk/provider-onboard.js"
+    },
+    "./plugin-sdk/provider-stream-family": {
+      "bun": "./src/plugin-sdk/provider-stream-family.ts",
+      "default": "./dist/plugin-sdk/provider-stream-family.js"
+    },
+    "./plugin-sdk/provider-stream-shared": {
+      "bun": "./src/plugin-sdk/provider-stream-shared.ts",
+      "default": "./dist/plugin-sdk/provider-stream-shared.js"
+    },
+    "./plugin-sdk/provider-tools": {
+      "bun": "./src/plugin-sdk/provider-tools.ts",
+      "default": "./dist/plugin-sdk/provider-tools.js"
+    },
+    "./plugin-sdk/provider-usage": {
+      "bun": "./src/plugin-sdk/provider-usage.ts",
+      "default": "./dist/plugin-sdk/provider-usage.js"
+    },
+    "./plugin-sdk/provider-web-search": {
+      "bun": "./src/plugin-sdk/provider-web-search.ts",
+      "default": "./dist/plugin-sdk/provider-web-search.js"
+    },
+    "./plugin-sdk/runtime-env": {
+      "bun": "./src/plugin-sdk/runtime-env.ts",
+      "default": "./dist/plugin-sdk/runtime-env.js"
+    },
+    "./plugin-sdk/ssrf-runtime": {
+      "bun": "./src/plugin-sdk/ssrf-runtime.ts",
+      "default": "./dist/plugin-sdk/ssrf-runtime.js"
+    },
+    "./plugin-sdk/testing": {
+      "bun": "./src/plugin-sdk/testing.ts",
+      "default": "./dist/plugin-sdk/testing.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

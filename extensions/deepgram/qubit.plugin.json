@@ -1,0 +1,18 @@
+{
+  "id": "deepgram",
+  "providerAuthEnvVars": {
+    "deepgram": [
+      "DEEPGRAM_API_KEY"
+    ]
+  },
+  "contracts": {
+    "transcriptionProviders": [
+      "deepgram"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

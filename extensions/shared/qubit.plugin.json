@@ -1,0 +1,8 @@
+{
+  "id": "shared",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

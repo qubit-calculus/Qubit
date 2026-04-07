@@ -1,0 +1,5 @@
+#!/bin/sh
+set -e
+
+# Pre-remove: nothing to clean up for MVP
+echo "Removing Qubit..."

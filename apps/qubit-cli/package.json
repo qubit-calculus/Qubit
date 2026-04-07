@@ -1,0 +1,12 @@
+{
+  "name": "@qubit/cli",
+  "version": "0.1.0",
+  "description": "Qubit Dev CLI Entrypoint",
+  "type": "module",
+  "bin": {
+    "qubit": "./src/index.ts"
+  },
+  "dependencies": {
+    "@qubit/qubit-dev": "workspace:*"
+  }
+}

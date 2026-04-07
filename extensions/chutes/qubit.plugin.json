@@ -1,0 +1,16 @@
+{
+  "id": "chutes",
+  "providers": [
+    "chutes"
+  ],
+  "providerAuthEnvVars": {
+    "chutes": [
+      "CHUTES_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

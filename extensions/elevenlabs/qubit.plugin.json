@@ -1,0 +1,18 @@
+{
+  "id": "elevenlabs",
+  "providerAuthEnvVars": {
+    "elevenlabs": [
+      "ELEVENLABS_API_KEY"
+    ]
+  },
+  "contracts": {
+    "speechProviders": [
+      "elevenlabs"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

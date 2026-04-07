@@ -1,0 +1,17 @@
+{
+  "id": "qianfan",
+  "providers": [
+    "qianfan"
+  ],
+  "providerAuthEnvVars": {
+    "qianfan": [
+      "QIANFAN_ACCESS_KEY",
+      "QIANFAN_SECRET_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

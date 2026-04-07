@@ -1,0 +1,8 @@
+{
+  "id": "device-pair",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

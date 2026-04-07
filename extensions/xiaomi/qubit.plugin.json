@@ -1,0 +1,8 @@
+{
+  "id": "xiaomi",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

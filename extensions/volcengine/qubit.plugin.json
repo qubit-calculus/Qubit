@@ -1,0 +1,16 @@
+{
+  "id": "volcengine",
+  "providers": [
+    "volcengine"
+  ],
+  "providerAuthEnvVars": {
+    "volcengine": [
+      "ARK_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

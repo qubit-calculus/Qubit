@@ -1,0 +1,21 @@
+{
+  "id": "anthropic-vertex",
+  "providers": [
+    "anthropic-vertex"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "claude-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "anthropic-vertex": [
+      "GOOGLE_APPLICATION_CREDENTIALS"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

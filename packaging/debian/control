@@ -1,0 +1,11 @@
+Package: qubit
+Version: 0.1.0
+Section: devel
+Priority: optional
+Architecture: amd64
+Maintainer: Qubit Team <team@qubitcalculus.com>
+Description: Multi-modal AI super-agent
+ Qubit is a multi-modal, self-owned super-agent that fuses
+ local IDE-level terminal control with advanced multi-channel
+ orchestration and permanent semantic learning loops.
+Homepage: https://www.qubitcalculus.com

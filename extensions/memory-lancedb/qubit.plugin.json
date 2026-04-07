@@ -1,0 +1,8 @@
+{
+  "id": "memory-lancedb",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

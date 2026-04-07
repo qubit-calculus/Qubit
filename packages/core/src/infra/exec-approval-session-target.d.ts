@@ -1,0 +1,35 @@
+import type { QubitConfig } from "../config/config.js";
+import type { ExecApprovalRequest } from "./exec-approvals.js";
+import type { PluginApprovalRequest } from "./plugin-approvals.js";
+export { doesApprovalRequestMatchChannelAccount, resolveApprovalRequestAccountId, resolveApprovalRequestChannelAccountId, } from "./approval-request-account-binding.js";
+export type ExecApprovalSessionTarget = {
+    channel?: string;
+    to: string;
+    accountId?: string;
+    threadId?: number;
+};
+type ApprovalRequestLike = ExecApprovalRequest | PluginApprovalRequest;
+type ApprovalRequestOriginTargetResolver<TTarget> = {
+    cfg: QubitConfig;
+    request: ApprovalRequestLike;
+    channel: string;
+    accountId?: string | null;
+    resolveTurnSourceTarget: (request: ApprovalRequestLike) => TTarget | null;
+    resolveSessionTarget: (sessionTarget: ExecApprovalSessionTarget) => TTarget | null;
+    targetsMatch: (a: TTarget, b: TTarget) => boolean;
+    resolveFallbackTarget?: (request: ApprovalRequestLike) => TTarget | null;
+};
+export declare function resolveExecApprovalSessionTarget(params: {
+    cfg: QubitConfig;
+    request: ExecApprovalRequest;
+    turnSourceChannel?: string | null;
+    turnSourceTo?: string | null;
+    turnSourceAccountId?: string | null;
+    turnSourceThreadId?: string | number | null;
+}): ExecApprovalSessionTarget | null;
+export declare function resolveApprovalRequestSessionTarget(params: {
+    cfg: QubitConfig;
+    request: ApprovalRequestLike;
+}): ExecApprovalSessionTarget | null;
+export declare function resolveApprovalRequestOriginTarget<TTarget>(params: ApprovalRequestOriginTargetResolver<TTarget>): TTarget | null;
+//# sourceMappingURL=exec-approval-session-target.d.ts.map

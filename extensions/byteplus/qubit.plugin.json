@@ -1,0 +1,16 @@
+{
+  "id": "byteplus",
+  "providers": [
+    "byteplus"
+  ],
+  "providerAuthEnvVars": {
+    "byteplus": [
+      "ARK_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

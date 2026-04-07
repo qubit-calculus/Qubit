@@ -1,0 +1,18 @@
+{
+  "id": "tavily",
+  "providerAuthEnvVars": {
+    "tavily": [
+      "TAVILY_API_KEY"
+    ]
+  },
+  "contracts": {
+    "webSearchProviders": [
+      "tavily"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

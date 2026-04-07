@@ -1,0 +1,178 @@
+import { applyEmbeddingBatchOutputLine, buildBatchHeaders, buildEmbeddingBatchGroupOptions, EMBEDDING_BATCH_ENDPOINT, extractBatchErrorMessage, formatUnavailableBatchError, normalizeBatchBaseUrl, postJsonWithRetry, resolveBatchCompletionFromStatus, resolveCompletedBatchResult, runEmbeddingBatchGroups, throwIfBatchTerminalFailure, uploadBatchJsonlFile, withRemoteHttpResponse, } from "./batch-embedding-common.js";
+export const OPENAI_BATCH_ENDPOINT = EMBEDDING_BATCH_ENDPOINT;
+const OPENAI_BATCH_COMPLETION_WINDOW = "24h";
+const OPENAI_BATCH_MAX_REQUESTS = 50000;
+async function submitOpenAiBatch(params) {
+    const baseUrl = normalizeBatchBaseUrl(params.openAi);
+    const inputFileId = await uploadBatchJsonlFile({
+        client: params.openAi,
+        requests: params.requests,
+        errorPrefix: "openai batch file upload failed",
+    });
+    return await postJsonWithRetry({
+        url: `${baseUrl}/batches`,
+        headers: buildBatchHeaders(params.openAi, { json: true }),
+        ssrfPolicy: params.openAi.ssrfPolicy,
+        fetchImpl: params.openAi.fetchImpl,
+        body: {
+            input_file_id: inputFileId,
+            endpoint: OPENAI_BATCH_ENDPOINT,
+            completion_window: OPENAI_BATCH_COMPLETION_WINDOW,
+            metadata: {
+                source: "qubit-memory",
+                agent: params.agentId,
+            },
+        },
+        errorPrefix: "openai batch create failed",
+    });
+}
+async function fetchOpenAiBatchStatus(params) {
+    return await fetchOpenAiBatchResource({
+        openAi: params.openAi,
+        path: `/batches/${params.batchId}`,
+        errorPrefix: "openai batch status",
+        parse: async (res) => (await res.json()),
+    });
+}
+async function fetchOpenAiFileContent(params) {
+    return await fetchOpenAiBatchResource({
+        openAi: params.openAi,
+        path: `/files/${params.fileId}/content`,
+        errorPrefix: "openai batch file content",
+        parse: async (res) => await res.text(),
+    });
+}
+async function fetchOpenAiBatchResource(params) {
+    const baseUrl = normalizeBatchBaseUrl(params.openAi);
+    return await withRemoteHttpResponse({
+        url: `${baseUrl}${params.path}`,
+        ssrfPolicy: params.openAi.ssrfPolicy,
+        fetchImpl: params.openAi.fetchImpl,
+        init: {
+            headers: buildBatchHeaders(params.openAi, { json: true }),
+        },
+        onResponse: async (res) => {
+            if (!res.ok) {
+                const text = await res.text();
+                throw new Error(`${params.errorPrefix} failed: ${res.status} ${text}`);
+            }
+            return await params.parse(res);
+        },
+    });
+}
+function parseOpenAiBatchOutput(text) {
+    if (!text.trim()) {
+        return [];
+    }
+    return text
+        .split("\n")
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .map((line) => JSON.parse(line));
+}
+async function readOpenAiBatchError(params) {
+    try {
+        const content = await fetchOpenAiFileContent({
+            openAi: params.openAi,
+            fileId: params.errorFileId,
+        });
+        const lines = parseOpenAiBatchOutput(content);
+        return extractBatchErrorMessage(lines);
+    }
+    catch (err) {
+        return formatUnavailableBatchError(err);
+    }
+}
+async function waitForOpenAiBatch(params) {
+    const start = Date.now();
+    let current = params.initial;
+    while (true) {
+        const status = current ??
+            (await fetchOpenAiBatchStatus({
+                openAi: params.openAi,
+                batchId: params.batchId,
+            }));
+        const state = status.status ?? "unknown";
+        if (state === "completed") {
+            return resolveBatchCompletionFromStatus({
+                provider: "openai",
+                batchId: params.batchId,
+                status,
+            });
+        }
+        await throwIfBatchTerminalFailure({
+            provider: "openai",
+            status: { ...status, id: params.batchId },
+            readError: async (errorFileId) => await readOpenAiBatchError({
+                openAi: params.openAi,
+                errorFileId,
+            }),
+        });
+        if (!params.wait) {
+            throw new Error(`openai batch ${params.batchId} still ${state}; wait disabled`);
+        }
+        if (Date.now() - start > params.timeoutMs) {
+            throw new Error(`openai batch ${params.batchId} timed out after ${params.timeoutMs}ms`);
+        }
+        params.debug?.(`openai batch ${params.batchId} ${state}; waiting ${params.pollIntervalMs}ms`);
+        await new Promise((resolve) => setTimeout(resolve, params.pollIntervalMs));
+        current = undefined;
+    }
+}
+export async function runOpenAiEmbeddingBatches(params) {
+    return await runEmbeddingBatchGroups({
+        ...buildEmbeddingBatchGroupOptions(params, {
+            maxRequests: OPENAI_BATCH_MAX_REQUESTS,
+            debugLabel: "memory embeddings: openai batch submit",
+        }),
+        runGroup: async ({ group, groupIndex, groups, byCustomId }) => {
+            const batchInfo = await submitOpenAiBatch({
+                openAi: params.openAi,
+                requests: group,
+                agentId: params.agentId,
+            });
+            if (!batchInfo.id) {
+                throw new Error("openai batch create failed: missing batch id");
+            }
+            const batchId = batchInfo.id;
+            params.debug?.("memory embeddings: openai batch created", {
+                batchId: batchInfo.id,
+                status: batchInfo.status,
+                group: groupIndex + 1,
+                groups,
+                requests: group.length,
+            });
+            const completed = await resolveCompletedBatchResult({
+                provider: "openai",
+                status: batchInfo,
+                wait: params.wait,
+                waitForBatch: async () => await waitForOpenAiBatch({
+                    openAi: params.openAi,
+                    batchId,
+                    wait: params.wait,
+                    pollIntervalMs: params.pollIntervalMs,
+                    timeoutMs: params.timeoutMs,
+                    debug: params.debug,
+                    initial: batchInfo,
+                }),
+            });
+            const content = await fetchOpenAiFileContent({
+                openAi: params.openAi,
+                fileId: completed.outputFileId,
+            });
+            const outputLines = parseOpenAiBatchOutput(content);
+            const errors = [];
+            const remaining = new Set(group.map((request) => request.custom_id));
+            for (const line of outputLines) {
+                applyEmbeddingBatchOutputLine({ line, remaining, errors, byCustomId });
+            }
+            if (errors.length > 0) {
+                throw new Error(`openai batch ${batchInfo.id} failed: ${errors.join("; ")}`);
+            }
+            if (remaining.size > 0) {
+                throw new Error(`openai batch ${batchInfo.id} missing ${remaining.size} embedding responses`);
+            }
+        },
+    });
+}
+//# sourceMappingURL=batch-openai.js.map

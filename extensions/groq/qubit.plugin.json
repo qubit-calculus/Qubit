@@ -1,0 +1,16 @@
+{
+  "id": "groq",
+  "providers": [
+    "groq"
+  ],
+  "providerAuthEnvVars": {
+    "groq": [
+      "GROQ_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

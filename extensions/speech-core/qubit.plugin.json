@@ -1,0 +1,13 @@
+{
+  "id": "speech-core",
+  "contracts": {
+    "speechProviders": [
+      "speech-core"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "name": "@qubit/core",
+  "version": "0.1.0",
+  "description": "Qubit core: QueryEngine, Tool base, types, cost tracking",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "bun": "./src/tool.ts",
+      "default": "./dist/index.js"
+    },
+    "./types": {
+      "bun": "./src/types/index.ts",
+      "default": "./dist/types/index.js"
+    },
+    "./plugin-sdk": {
+      "bun": "./src/plugin-sdk.ts",
+      "default": "./dist/plugin-sdk.js"
+    },
+    "./plugin-sdk/*": {
+      "bun": "./src/plugin-sdk/*.ts",
+      "default": "./dist/plugin-sdk/*.js"
+    },
+    "./plugin-sdk/reply-payload": {
+      "bun": "./src/plugin-sdk/reply-payload.ts",
+      "default": "./dist/plugin-sdk/reply-payload.js"
+    },
+    "./plugin-manifest": {
+      "bun": "./src/plugin-manifest.ts",
+      "default": "./dist/plugin-manifest.js"
+    },
+    "./plugin-loader": {
+      "bun": "./src/plugin-loader.ts",
+      "default": "./dist/plugin-loader.js"
+    },
+    "./license": {
+      "bun": "./src/license/index.ts",
+      "default": "./dist/license/index.js"
+    },
+    "./distribution": {
+      "bun": "./src/distribution/index.ts",
+      "default": "./dist/distribution/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock": "3.1022.0",
+    "@mariozechner/pi-agent-core": "^0.65.2",
+    "@mariozechner/pi-ai": "^0.65.2",
+    "openclaw": "workspace:*",
+    "ajv": "^8.18.0",
+    "chalk": "^5.6.2",
+    "commander": "^14.0.3",
+    "dotenv": "^17.4.1",
+    "eventsource-parser": "^3.0.0",
+    "ipaddr.js": "^2.3.0",
+    "jiti": "^2.6.1",
+    "json5": "^2.2.3",
+    "tar": "^7.5.13",
+    "tslog": "^4.10.2",
+    "zod": "^4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0",
+    "vitest": "^2.0.0"
+  }
+}

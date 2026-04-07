@@ -1,0 +1,8 @@
+{
+  "id": "opencode",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

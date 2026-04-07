@@ -1,0 +1,8 @@
+{
+  "id": "acpx",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

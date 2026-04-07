@@ -1,0 +1,20 @@
+export { sanitizeForConsole } from "./console-sanitize.js";
+export declare function buildApiErrorObservationFields(rawError?: string): {
+    rawErrorPreview?: string;
+    rawErrorHash?: string;
+    rawErrorFingerprint?: string;
+    httpCode?: string;
+    providerErrorType?: string;
+    providerErrorMessagePreview?: string;
+    requestIdHash?: string;
+};
+export declare function buildTextObservationFields(text?: string): {
+    textPreview?: string;
+    textHash?: string;
+    textFingerprint?: string;
+    httpCode?: string;
+    providerErrorType?: string;
+    providerErrorMessagePreview?: string;
+    requestIdHash?: string;
+};
+//# sourceMappingURL=pi-embedded-error-observation.d.ts.map

@@ -1,0 +1,21 @@
+{
+  "id": "xai",
+  "providers": [
+    "xai"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "grok-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "xai": [
+      "XAI_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

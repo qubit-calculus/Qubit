@@ -1,0 +1,141 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - target: bun-linux-x64
+            os: ubuntu-latest
+          - target: bun-linux-arm64
+            os: ubuntu-latest
+          - target: bun-darwin-arm64
+            os: macos-latest
+          - target: bun-darwin-x64
+            os: macos-13
+          - target: bun-windows-x64
+            os: windows-latest
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - run: bun install --frozen-lockfile
+
+      - name: Build binary
+        run: bun run scripts/build-binary.ts --target ${{ matrix.target }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: qubit-${{ matrix.target }}
+          path: |
+            dist/qubit-*
+            dist/*.sha256
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
+
+  cdn:
+    needs: release
+    runs-on: ubuntu-latest
+    if: "!contains(github.ref, 'rc')"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+          merge-multiple: true
+
+      - name: Upload to S3 CDN
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_CDN_REGION || 'us-east-1' }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          aws s3 cp dist/ "s3://${{ secrets.AWS_CDN_BUCKET }}/releases/v${VERSION}/" \
+            --recursive --no-progress
+          # Copy latest pointer
+          aws s3 cp dist/ "s3://${{ secrets.AWS_CDN_BUCKET }}/releases/latest/" \
+            --recursive --no-progress
+
+      - name: Invalidate CloudFront cache
+        if: "${{ secrets.AWS_CLOUDFRONT_DIST_ID != '' }}"
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: ${{ secrets.AWS_CDN_REGION || 'us-east-1' }}
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ secrets.AWS_CLOUDFRONT_DIST_ID }}" \
+            --paths "/releases/*"
+
+  homebrew:
+    needs: release
+    runs-on: ubuntu-latest
+    if: "!contains(github.ref, 'rc')"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist/
+          merge-multiple: true
+
+      - name: Update Homebrew formula
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          bun run scripts/update-homebrew.ts \
+            --version "${VERSION}" \
+            --dist-dir dist/
+
+  deb:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download linux artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: qubit-bun-linux-x64
+          path: dist/
+
+      - name: Build .deb
+        run: bash scripts/build-deb.sh "${GITHUB_REF_NAME#v}" amd64
+
+      - name: Upload .deb to release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb

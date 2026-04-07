@@ -1,0 +1,28 @@
+{
+  "id": "google",
+  "enabledByDefault": true,
+  "providers": [
+    "google"
+  ],
+  "modelSupport": {
+    "modelPrefixes": [
+      "gemini-"
+    ]
+  },
+  "providerAuthEnvVars": {
+    "google": [
+      "GOOGLE_API_KEY",
+      "GOOGLE_GENERATIVE_AI_API_KEY"
+    ]
+  },
+  "contracts": {
+    "mediaUnderstandingProviders": [
+      "google"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

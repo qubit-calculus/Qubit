@@ -1,0 +1,18 @@
+{
+  "id": "brave",
+  "providerAuthEnvVars": {
+    "brave": [
+      "BRAVE_API_KEY"
+    ]
+  },
+  "contracts": {
+    "webSearchProviders": [
+      "brave"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "synthetic",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

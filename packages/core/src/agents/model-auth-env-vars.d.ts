@@ -1,0 +1,4 @@
+export declare function resolveProviderEnvApiKeyCandidates(): Record<string, readonly string[]>;
+export declare const PROVIDER_ENV_API_KEY_CANDIDATES: Record<string, readonly string[]>;
+export declare function listKnownProviderEnvApiKeyNames(): string[];
+//# sourceMappingURL=model-auth-env-vars.d.ts.map

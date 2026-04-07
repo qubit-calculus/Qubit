@@ -1,0 +1,8 @@
+{
+  "id": "openshell",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

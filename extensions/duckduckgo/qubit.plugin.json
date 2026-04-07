@@ -1,0 +1,13 @@
+{
+  "id": "duckduckgo",
+  "contracts": {
+    "webSearchProviders": [
+      "duckduckgo"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

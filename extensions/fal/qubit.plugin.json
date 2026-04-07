@@ -1,0 +1,16 @@
+{
+  "id": "fal",
+  "providers": [
+    "fal"
+  ],
+  "providerAuthEnvVars": {
+    "fal": [
+      "FAL_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

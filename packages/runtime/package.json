@@ -1,0 +1,23 @@
+{
+  "name": "@qubit/runtime",
+  "version": "0.1.0",
+  "description": "Qubit unified runtime spine for CLI and gateway turns",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@qubit/core": "workspace:*",
+    "@qubit/learning": "workspace:*",
+    "@qubit/memory": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

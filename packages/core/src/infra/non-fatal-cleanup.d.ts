@@ -1,0 +1,5 @@
+export declare function runBestEffortCleanup<T>(params: {
+    cleanup: () => Promise<T>;
+    onError?: (error: unknown) => void;
+}): Promise<T | undefined>;
+//# sourceMappingURL=non-fatal-cleanup.d.ts.map

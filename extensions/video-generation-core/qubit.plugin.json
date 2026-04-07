@@ -1,0 +1,8 @@
+{
+  "id": "video-generation-core",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

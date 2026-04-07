@@ -1,0 +1,11 @@
+{
+  "id": "microsoft-foundry",
+  "providers": [
+    "microsoft-foundry"
+  ],
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

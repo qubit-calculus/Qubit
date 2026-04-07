@@ -1,0 +1,19 @@
+export declare const NodePairRequestParamsSchema: any;
+export declare const NodePairListParamsSchema: any;
+export declare const NodePairApproveParamsSchema: any;
+export declare const NodePairRejectParamsSchema: any;
+export declare const NodePairVerifyParamsSchema: any;
+export declare const NodeRenameParamsSchema: any;
+export declare const NodeListParamsSchema: any;
+export declare const NodePendingAckParamsSchema: any;
+export declare const NodeDescribeParamsSchema: any;
+export declare const NodeInvokeParamsSchema: any;
+export declare const NodeInvokeResultParamsSchema: any;
+export declare const NodeEventParamsSchema: any;
+export declare const NodePendingDrainParamsSchema: any;
+export declare const NodePendingDrainItemSchema: any;
+export declare const NodePendingDrainResultSchema: any;
+export declare const NodePendingEnqueueParamsSchema: any;
+export declare const NodePendingEnqueueResultSchema: any;
+export declare const NodeInvokeRequestEventSchema: any;
+//# sourceMappingURL=nodes.d.ts.map

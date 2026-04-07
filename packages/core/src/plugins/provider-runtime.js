@@ -1,0 +1,383 @@
+import { normalizeProviderId } from "../agents/provider-id.js";
+import { resolveCatalogHookProviderPluginIds } from "./providers.js";
+import { resolvePluginProviders } from "./providers.runtime.js";
+import { resolvePluginCacheInputs } from "./roots.js";
+import { getActivePluginRegistryWorkspaceDirFromState } from "./runtime-state.js";
+function matchesProviderId(provider, providerId) {
+    const normalized = normalizeProviderId(providerId);
+    if (!normalized) {
+        return false;
+    }
+    if (normalizeProviderId(provider.id) === normalized) {
+        return true;
+    }
+    return [...(provider.aliases ?? []), ...(provider.hookAliases ?? [])].some((alias) => normalizeProviderId(alias) === normalized);
+}
+let cachedHookProvidersWithoutConfig = new WeakMap();
+let cachedHookProvidersByConfig = new WeakMap();
+function resolveHookProviderCacheBucket(params) {
+    if (!params.config) {
+        let bucket = cachedHookProvidersWithoutConfig.get(params.env);
+        if (!bucket) {
+            bucket = new Map();
+            cachedHookProvidersWithoutConfig.set(params.env, bucket);
+        }
+        return bucket;
+    }
+    let envBuckets = cachedHookProvidersByConfig.get(params.config);
+    if (!envBuckets) {
+        envBuckets = new WeakMap();
+        cachedHookProvidersByConfig.set(params.config, envBuckets);
+    }
+    let bucket = envBuckets.get(params.env);
+    if (!bucket) {
+        bucket = new Map();
+        envBuckets.set(params.env, bucket);
+    }
+    return bucket;
+}
+function buildHookProviderCacheKey(params) {
+    const { roots } = resolvePluginCacheInputs({
+        workspaceDir: params.workspaceDir,
+        env: params.env,
+    });
+    return `${roots.workspace ?? ""}::${roots.global}::${roots.stock ?? ""}::${JSON.stringify(params.config ?? null)}::${JSON.stringify(params.onlyPluginIds ?? [])}::${JSON.stringify(params.providerRefs ?? [])}`;
+}
+export function clearProviderRuntimeHookCache() {
+    cachedHookProvidersWithoutConfig = new WeakMap();
+    cachedHookProvidersByConfig = new WeakMap();
+}
+export function resetProviderRuntimeHookCacheForTest() {
+    clearProviderRuntimeHookCache();
+}
+function resolveProviderPluginsForHooks(params) {
+    const env = params.env ?? process.env;
+    const workspaceDir = params.workspaceDir ?? getActivePluginRegistryWorkspaceDirFromState();
+    const cacheBucket = resolveHookProviderCacheBucket({
+        config: params.config,
+        env,
+    });
+    const cacheKey = buildHookProviderCacheKey({
+        config: params.config,
+        workspaceDir,
+        onlyPluginIds: params.onlyPluginIds,
+        providerRefs: params.providerRefs,
+        env,
+    });
+    const cached = cacheBucket.get(cacheKey);
+    if (cached) {
+        return cached;
+    }
+    const resolved = resolvePluginProviders({
+        ...params,
+        workspaceDir,
+        env,
+        activate: false,
+        cache: false,
+        bundledProviderAllowlistCompat: true,
+        bundledProviderVitestCompat: true,
+    });
+    cacheBucket.set(cacheKey, resolved);
+    return resolved;
+}
+function resolveProviderPluginsForCatalogHooks(params) {
+    const workspaceDir = params.workspaceDir ?? getActivePluginRegistryWorkspaceDirFromState();
+    const onlyPluginIds = resolveCatalogHookProviderPluginIds({
+        config: params.config,
+        workspaceDir,
+        env: params.env,
+    });
+    if (onlyPluginIds.length === 0) {
+        return [];
+    }
+    return resolveProviderPluginsForHooks({
+        ...params,
+        workspaceDir,
+        onlyPluginIds,
+    });
+}
+export function resolveProviderRuntimePlugin(params) {
+    return resolveProviderPluginsForHooks({
+        config: params.config,
+        workspaceDir: params.workspaceDir ?? getActivePluginRegistryWorkspaceDirFromState(),
+        env: params.env,
+        providerRefs: [params.provider],
+    }).find((plugin) => matchesProviderId(plugin, params.provider));
+}
+export function runProviderDynamicModel(params) {
+    return resolveProviderRuntimePlugin(params)?.resolveDynamicModel?.(params.context) ?? undefined;
+}
+export async function prepareProviderDynamicModel(params) {
+    await resolveProviderRuntimePlugin(params)?.prepareDynamicModel?.(params.context);
+}
+export function normalizeProviderResolvedModelWithPlugin(params) {
+    return (resolveProviderRuntimePlugin(params)?.normalizeResolvedModel?.(params.context) ?? undefined);
+}
+function resolveProviderCompatHookPlugins(params) {
+    const candidates = resolveProviderPluginsForHooks(params);
+    const owner = resolveProviderRuntimePlugin(params);
+    if (!owner) {
+        return candidates;
+    }
+    const ordered = [owner, ...candidates];
+    const seen = new Set();
+    return ordered.filter((candidate) => {
+        const key = `${candidate.pluginId ?? ""}:${candidate.id}`;
+        if (seen.has(key)) {
+            return false;
+        }
+        seen.add(key);
+        return true;
+    });
+}
+function applyCompatPatchToModel(model, patch) {
+    const compat = model.compat && typeof model.compat === "object"
+        ? model.compat
+        : undefined;
+    if (Object.entries(patch).every(([key, value]) => compat?.[key] === value)) {
+        return model;
+    }
+    return {
+        ...model,
+        compat: {
+            ...compat,
+            ...patch,
+        },
+    };
+}
+export function applyProviderResolvedModelCompatWithPlugins(params) {
+    let nextModel = params.context.model;
+    let changed = false;
+    for (const plugin of resolveProviderCompatHookPlugins(params)) {
+        const patch = plugin.contributeResolvedModelCompat?.({
+            ...params.context,
+            model: nextModel,
+        });
+        if (!patch || typeof patch !== "object") {
+            continue;
+        }
+        const patchedModel = applyCompatPatchToModel(nextModel, patch);
+        if (patchedModel === nextModel) {
+            continue;
+        }
+        nextModel = patchedModel;
+        changed = true;
+    }
+    return changed ? nextModel : undefined;
+}
+export function applyProviderResolvedTransportWithPlugin(params) {
+    const normalized = normalizeProviderTransportWithPlugin({
+        provider: params.provider,
+        config: params.config,
+        workspaceDir: params.workspaceDir,
+        env: params.env,
+        context: {
+            provider: params.context.provider,
+            api: params.context.model.api,
+            baseUrl: params.context.model.baseUrl,
+        },
+    });
+    if (!normalized) {
+        return undefined;
+    }
+    const nextApi = normalized.api ?? params.context.model.api;
+    const nextBaseUrl = normalized.baseUrl ?? params.context.model.baseUrl;
+    if (nextApi === params.context.model.api && nextBaseUrl === params.context.model.baseUrl) {
+        return undefined;
+    }
+    return {
+        ...params.context.model,
+        api: nextApi,
+        baseUrl: nextBaseUrl,
+    };
+}
+function resolveProviderHookPlugin(params) {
+    return (resolveProviderRuntimePlugin(params) ??
+        resolveProviderPluginsForHooks({
+            config: params.config,
+            workspaceDir: params.workspaceDir,
+            env: params.env,
+        }).find((candidate) => matchesProviderId(candidate, params.provider)));
+}
+export function normalizeProviderModelIdWithPlugin(params) {
+    const plugin = resolveProviderHookPlugin(params);
+    const normalized = plugin?.normalizeModelId?.(params.context);
+    const trimmed = normalized?.trim();
+    return trimmed ? trimmed : undefined;
+}
+export function normalizeProviderTransportWithPlugin(params) {
+    const hasTransportChange = (normalized) => (normalized.api ?? params.context.api) !== params.context.api ||
+        (normalized.baseUrl ?? params.context.baseUrl) !== params.context.baseUrl;
+    const matchedPlugin = resolveProviderHookPlugin(params);
+    const normalizedMatched = matchedPlugin?.normalizeTransport?.(params.context);
+    if (normalizedMatched && hasTransportChange(normalizedMatched)) {
+        return normalizedMatched;
+    }
+    for (const candidate of resolveProviderPluginsForHooks(params)) {
+        if (!candidate.normalizeTransport || candidate === matchedPlugin) {
+            continue;
+        }
+        const normalized = candidate.normalizeTransport(params.context);
+        if (normalized && hasTransportChange(normalized)) {
+            return normalized;
+        }
+    }
+    return undefined;
+}
+export function normalizeProviderConfigWithPlugin(params) {
+    const hasConfigChange = (normalized) => normalized !== params.context.providerConfig;
+    const matchedPlugin = resolveProviderHookPlugin(params);
+    const normalizedMatched = matchedPlugin?.normalizeConfig?.(params.context);
+    if (normalizedMatched && hasConfigChange(normalizedMatched)) {
+        return normalizedMatched;
+    }
+    for (const candidate of resolveProviderPluginsForHooks(params)) {
+        if (!candidate.normalizeConfig || candidate === matchedPlugin) {
+            continue;
+        }
+        const normalized = candidate.normalizeConfig(params.context);
+        if (normalized && hasConfigChange(normalized)) {
+            return normalized;
+        }
+    }
+    return undefined;
+}
+export function applyProviderNativeStreamingUsageCompatWithPlugin(params) {
+    return (resolveProviderHookPlugin(params)?.applyNativeStreamingUsageCompat?.(params.context) ??
+        undefined);
+}
+export function resolveProviderConfigApiKeyWithPlugin(params) {
+    const resolved = resolveProviderHookPlugin(params)?.resolveConfigApiKey?.(params.context);
+    const trimmed = resolved?.trim();
+    return trimmed ? trimmed : undefined;
+}
+export function resolveProviderReplayPolicyWithPlugin(params) {
+    return resolveProviderHookPlugin(params)?.buildReplayPolicy?.(params.context) ?? undefined;
+}
+export async function sanitizeProviderReplayHistoryWithPlugin(params) {
+    return await resolveProviderHookPlugin(params)?.sanitizeReplayHistory?.(params.context);
+}
+export async function validateProviderReplayTurnsWithPlugin(params) {
+    return await resolveProviderHookPlugin(params)?.validateReplayTurns?.(params.context);
+}
+export function normalizeProviderToolSchemasWithPlugin(params) {
+    return resolveProviderHookPlugin(params)?.normalizeToolSchemas?.(params.context) ?? undefined;
+}
+export function inspectProviderToolSchemasWithPlugin(params) {
+    return resolveProviderHookPlugin(params)?.inspectToolSchemas?.(params.context) ?? undefined;
+}
+export function resolveProviderReasoningOutputModeWithPlugin(params) {
+    const mode = resolveProviderHookPlugin(params)?.resolveReasoningOutputMode?.(params.context);
+    return mode === "native" || mode === "tagged" ? mode : undefined;
+}
+export function prepareProviderExtraParams(params) {
+    return resolveProviderRuntimePlugin(params)?.prepareExtraParams?.(params.context) ?? undefined;
+}
+export function resolveProviderStreamFn(params) {
+    return resolveProviderRuntimePlugin(params)?.createStreamFn?.(params.context) ?? undefined;
+}
+export function wrapProviderStreamFn(params) {
+    return resolveProviderHookPlugin(params)?.wrapStreamFn?.(params.context) ?? undefined;
+}
+export function resolveProviderTransportTurnStateWithPlugin(params) {
+    return (resolveProviderHookPlugin(params)?.resolveTransportTurnState?.(params.context) ?? undefined);
+}
+export function resolveProviderWebSocketSessionPolicyWithPlugin(params) {
+    return (resolveProviderHookPlugin(params)?.resolveWebSocketSessionPolicy?.(params.context) ?? undefined);
+}
+export async function createProviderEmbeddingProvider(params) {
+    return await resolveProviderRuntimePlugin(params)?.createEmbeddingProvider?.(params.context);
+}
+export async function prepareProviderRuntimeAuth(params) {
+    return await resolveProviderRuntimePlugin(params)?.prepareRuntimeAuth?.(params.context);
+}
+export async function resolveProviderUsageAuthWithPlugin(params) {
+    return await resolveProviderRuntimePlugin(params)?.resolveUsageAuth?.(params.context);
+}
+export async function resolveProviderUsageSnapshotWithPlugin(params) {
+    return await resolveProviderRuntimePlugin(params)?.fetchUsageSnapshot?.(params.context);
+}
+export function matchesProviderContextOverflowWithPlugin(params) {
+    const plugins = params.provider
+        ? [resolveProviderHookPlugin({ ...params, provider: params.provider })].filter((plugin) => Boolean(plugin))
+        : resolveProviderPluginsForHooks(params);
+    for (const plugin of plugins) {
+        if (plugin.matchesContextOverflowError?.(params.context)) {
+            return true;
+        }
+    }
+    return false;
+}
+export function classifyProviderFailoverReasonWithPlugin(params) {
+    const plugins = params.provider
+        ? [resolveProviderHookPlugin({ ...params, provider: params.provider })].filter((plugin) => Boolean(plugin))
+        : resolveProviderPluginsForHooks(params);
+    for (const plugin of plugins) {
+        const reason = plugin.classifyFailoverReason?.(params.context);
+        if (reason) {
+            return reason;
+        }
+    }
+    return undefined;
+}
+export function formatProviderAuthProfileApiKeyWithPlugin(params) {
+    return resolveProviderRuntimePlugin(params)?.formatApiKey?.(params.context);
+}
+export async function refreshProviderOAuthCredentialWithPlugin(params) {
+    return await resolveProviderRuntimePlugin(params)?.refreshOAuth?.(params.context);
+}
+export async function buildProviderAuthDoctorHintWithPlugin(params) {
+    return await resolveProviderRuntimePlugin(params)?.buildAuthDoctorHint?.(params.context);
+}
+export function resolveProviderCacheTtlEligibility(params) {
+    return resolveProviderRuntimePlugin(params)?.isCacheTtlEligible?.(params.context);
+}
+export function resolveProviderBinaryThinking(params) {
+    return resolveProviderRuntimePlugin(params)?.isBinaryThinking?.(params.context);
+}
+export function resolveProviderXHighThinking(params) {
+    return resolveProviderRuntimePlugin(params)?.supportsXHighThinking?.(params.context);
+}
+export function resolveProviderDefaultThinkingLevel(params) {
+    return resolveProviderRuntimePlugin(params)?.resolveDefaultThinkingLevel?.(params.context);
+}
+export function applyProviderConfigDefaultsWithPlugin(params) {
+    return resolveProviderRuntimePlugin(params)?.applyConfigDefaults?.(params.context) ?? undefined;
+}
+export function resolveProviderModernModelRef(params) {
+    return resolveProviderRuntimePlugin(params)?.isModernModelRef?.(params.context);
+}
+export function buildProviderMissingAuthMessageWithPlugin(params) {
+    return (resolveProviderRuntimePlugin(params)?.buildMissingAuthMessage?.(params.context) ?? undefined);
+}
+export function buildProviderUnknownModelHintWithPlugin(params) {
+    return resolveProviderRuntimePlugin(params)?.buildUnknownModelHint?.(params.context) ?? undefined;
+}
+export function resolveProviderSyntheticAuthWithPlugin(params) {
+    return resolveProviderRuntimePlugin(params)?.resolveSyntheticAuth?.(params.context) ?? undefined;
+}
+export function shouldDeferProviderSyntheticProfileAuthWithPlugin(params) {
+    return (resolveProviderRuntimePlugin(params)?.shouldDeferSyntheticProfileAuth?.(params.context) ??
+        undefined);
+}
+export function resolveProviderBuiltInModelSuppression(params) {
+    for (const plugin of resolveProviderPluginsForCatalogHooks(params)) {
+        const result = plugin.suppressBuiltInModel?.(params.context);
+        if (result?.suppress) {
+            return result;
+        }
+    }
+    return undefined;
+}
+export async function augmentModelCatalogWithProviderPlugins(params) {
+    const supplemental = [];
+    for (const plugin of resolveProviderPluginsForCatalogHooks(params)) {
+        const next = await plugin.augmentModelCatalog?.(params.context);
+        if (!next || next.length === 0) {
+            continue;
+        }
+        supplemental.push(...next);
+    }
+    return supplemental;
+}
+//# sourceMappingURL=provider-runtime.js.map

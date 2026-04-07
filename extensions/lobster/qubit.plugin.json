@@ -1,0 +1,16 @@
+{
+  "id": "lobster",
+  "providers": [
+    "lobster"
+  ],
+  "providerAuthEnvVars": {
+    "lobster": [
+      "LOBSTER_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

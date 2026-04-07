@@ -1,0 +1,16 @@
+{
+  "id": "zai",
+  "providers": [
+    "zai"
+  ],
+  "providerAuthEnvVars": {
+    "zai": [
+      "ZAI_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

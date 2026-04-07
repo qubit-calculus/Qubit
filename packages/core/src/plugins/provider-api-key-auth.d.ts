@@ -1,0 +1,25 @@
+import type { qubitConfig } from "../config/config.js";
+import type { ProviderAuthMethod, ProviderPluginWizardSetup } from "./types.js";
+type ProviderApiKeyAuthMethodOptions = {
+    providerId: string;
+    methodId: string;
+    label: string;
+    hint?: string;
+    wizard?: ProviderPluginWizardSetup;
+    optionKey: string;
+    flagName: `--${string}`;
+    envVar: string;
+    promptMessage: string;
+    profileId?: string;
+    profileIds?: string[];
+    allowProfile?: boolean;
+    defaultModel?: string;
+    expectedProviders?: string[];
+    metadata?: Record<string, string>;
+    noteMessage?: string;
+    noteTitle?: string;
+    applyConfig?: (cfg: qubitConfig) => qubitConfig;
+};
+export declare function createProviderApiKeyAuthMethod(params: ProviderApiKeyAuthMethodOptions): ProviderAuthMethod;
+export {};
+//# sourceMappingURL=provider-api-key-auth.d.ts.map

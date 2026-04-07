@@ -1,0 +1,21 @@
+import { callGateway } from "../../gateway/call.js";
+import type { GatewayMessageChannel } from "../../utils/message-channel.js";
+type GatewayCaller = typeof callGateway;
+export declare function runSessionsSendA2AFlow(params: {
+    targetSessionKey: string;
+    displayKey: string;
+    message: string;
+    announceTimeoutMs: number;
+    maxPingPongTurns: number;
+    requesterSessionKey?: string;
+    requesterChannel?: GatewayMessageChannel;
+    roundOneReply?: string;
+    waitRunId?: string;
+}): Promise<void>;
+export declare const __testing: {
+    setDepsForTest(overrides?: Partial<{
+        callGateway: GatewayCaller;
+    }>): void;
+};
+export {};
+//# sourceMappingURL=sessions-send-tool.a2a.d.ts.map

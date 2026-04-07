@@ -1,0 +1,6 @@
+export { closeDispatcher, createPinnedDispatcher, isBlockedHostnameOrIp, resolvePinnedHostname, resolvePinnedHostnameWithPolicy, type LookupFn, type SsrFPolicy, } from "../infra/net/ssrf.js";
+export { formatErrorMessage } from "../infra/errors.js";
+export { fetchWithSsrFGuard } from "../infra/net/fetch-guard.js";
+export { assertHttpUrlTargetsPrivateNetwork, buildHostnameAllowlistPolicyFromSuffixAllowlist, hasLegacyFlatAllowPrivateNetworkAlias, isPrivateNetworkOptInEnabled, migrateLegacyFlatAllowPrivateNetworkAlias, ssrfPolicyFromDangerouslyAllowPrivateNetwork, ssrfPolicyFromPrivateNetworkOptIn, ssrfPolicyFromAllowPrivateNetwork, } from "./ssrf-policy.js";
+export { isPrivateOrLoopbackHost } from "../gateway/net.js";
+//# sourceMappingURL=ssrf-runtime.d.ts.map

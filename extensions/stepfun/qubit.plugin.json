@@ -1,0 +1,16 @@
+{
+  "id": "stepfun",
+  "providers": [
+    "stepfun"
+  ],
+  "providerAuthEnvVars": {
+    "stepfun": [
+      "STEPFUN_API_KEY"
+    ]
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {}
+  }
+}

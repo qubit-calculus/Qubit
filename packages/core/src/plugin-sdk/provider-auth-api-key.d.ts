@@ -1,0 +1,8 @@
+export type { QubitConfig } from "../config/config.js";
+export type { SecretInput } from "../config/types.secrets.js";
+export { upsertAuthProfile } from "../agents/auth-profiles/profiles.js";
+export { formatApiKeyPreview, normalizeApiKeyInput, validateApiKeyInput, ensureApiKeyFromOptionEnvOrPrompt, normalizeSecretInputModeInput, promptSecretRefForSetup, resolveSecretInputModeForEnvSelection, } from "../plugins/provider-auth-input.js";
+export { applyAuthProfileConfig, buildApiKeyCredential } from "../plugins/provider-auth-helpers.js";
+export { createProviderApiKeyAuthMethod } from "../plugins/provider-api-key-auth.js";
+export { normalizeOptionalSecretInput, normalizeSecretInput, } from "../utils/normalize-secret-input.js";
+//# sourceMappingURL=provider-auth-api-key.d.ts.map
